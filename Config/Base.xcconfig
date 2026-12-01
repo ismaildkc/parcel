@@ -1,0 +1,10 @@
+// Shared build settings. Machine-specific or secret values go in Local.xcconfig (gitignored).
+// `#include?` is skipped silently if the file is missing; when present it overrides these values.
+
+// Default: ad-hoc signing. Set a real certificate in Local.xcconfig so the Accessibility
+// permission survives rebuilds.
+CODE_SIGN_IDENTITY = -
+CODE_SIGN_STYLE = Manual
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

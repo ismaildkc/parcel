@@ -1,0 +1,20 @@
+xcuserdata/
+build/
+DerivedData/
+/docs/
+/.claude/
+CLAUDE.md
+*.xcuserstate
+.DS_Store
+
+# Local / secret settings — never committed
+.env
+.env.*
+Config/Local.xcconfig
+
+# Build/run artifacts (coverage)
+*.profraw
+
+# Packaging output
+dist/
+*.dmg

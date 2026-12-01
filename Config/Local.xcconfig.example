@@ -1,0 +1,21 @@
+// Copy: cp Config/Local.xcconfig.example Config/Local.xcconfig
+// Local.xcconfig is gitignored; nothing written here enters the repo.
+
+// Development certificate for local Debug builds: Xcode → Settings → Apple Accounts → your team →
+// Manage Certificates → + → Apple Development. A stable identity keeps the Accessibility grant
+// across rebuilds.
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = Apple Development
+
+// NOTE: The team id is the certificate's OU field, NOT the value in parentheses in its name. To find it:
+//   security find-certificate -c "Apple Development" -p login.keychain-db | openssl x509 -noout -subject -nameopt sep_multiline | grep OU=
+DEVELOPMENT_TEAM = XXXXXXXXXX
+
+// Release dmg: nothing to change here. package.sh re-signs the packaged copy with the
+// "Developer ID Application" certificate from your keychain (Apple Developer Program required).
+
+// Notarization: credentials go in the keychain, NOT in this file:
+//   xcrun notarytool store-credentials parcel-notary    (once, interactive; asks for an app-specific password)
+// Then:  NOTARY_PROFILE=parcel-notary scripts/package.sh
+// Hardened runtime stays off in the project; package.sh enables it when signing (--options runtime).
+// Parcel has no entitlements, so nothing else is needed.

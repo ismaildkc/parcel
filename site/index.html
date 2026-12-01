@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parcel</title>
+<meta name="description" content="Parcel is a grid overlay window manager for macOS. Press a key, pick cells, the window goes there. Every display, zero idle CPU, Accessibility only.">
+<meta property="og:title" content="Parcel">
+<meta property="og:description" content="A grid overlay window manager for macOS.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ismaildkc.github.io/parcel/">
+<meta property="og:image" content="https://ismaildkc.github.io/parcel/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F3F0EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C1B1A" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/icon-256.png">
+<style>
+:root {
+  --canvas: #F3F0EA; --surface: #FBF9F5; --inset: #EAE6DF;
+  --hair: rgba(0,0,0,.08); --text: #1D1C1A; --secondary: rgba(29,28,26,.58); --tertiary: rgba(29,28,26,.32);
+  --accent: #2F7CF6; --accent-tint: rgba(47,124,246,.12);
+  --hud: #1E1E1F; --hud-cell: rgba(255,255,255,.08); --hud-text: #ECE9E3; --hud-sub: rgba(236,233,227,.55);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --canvas: #1C1B1A; --surface: #262524; --inset: #302E2C;
+  --hair: rgba(255,255,255,.08); --text: #ECE9E3; --secondary: rgba(236,233,227,.58); --tertiary: rgba(236,233,227,.32);
+  --accent: #3B82F6; --accent-tint: rgba(59,130,246,.16); color-scheme: dark } }
+* { box-sizing: border-box }
+html, body { margin: 0 }
+body { background: var(--canvas); color: var(--text); font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased;
+  padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)) }
+a { color: inherit }
+.wrap { max-width: 920px; margin: 0 auto }
+header { display: flex; align-items: center; justify-content: space-between; padding: 24px 0 }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; text-decoration: none }
+.brand img { width: 32px; height: 32px; border-radius: 8px }
+nav a { color: var(--secondary); text-decoration: none; font-size: 14px; margin-left: 20px } nav a:hover { color: var(--text) }
+
+.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; padding: 48px 0 56px }
+h1 { font-size: 44px; line-height: 1.08; letter-spacing: -.025em; font-weight: 600; margin: 0 0 16px; text-wrap: balance }
+.lede { font-size: 18px; color: var(--secondary); margin: 0 0 28px; max-width: 42ch }
+.cta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap }
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 500 14px var(--font); padding: 10px 16px; border-radius: 8px; background: var(--text); color: var(--canvas); text-decoration: none }
+.btn:hover { opacity: .9 }
+.btn.secondary { background: var(--inset); color: var(--text); box-shadow: 0 0 0 .5px var(--hair) }
+.meta { font-size: 13px; color: var(--tertiary) } .meta code { font-family: var(--mono); font-size: 12px }
+
+.stage { background: radial-gradient(120% 90% at 30% 20%, #3b3f48, #1f2228 70%); border-radius: 16px; padding: 28px; display: grid; place-items: center; min-height: 360px; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.06) }
+.hud { background: var(--hud); border-radius: 12px; padding: 16px; width: 320px; color: var(--hud-text); box-shadow: 0 16px 40px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.08) }
+.hud .t { display: flex; align-items: center; gap: 10px; margin-bottom: 12px } .hud .t i { width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(#5ea0ff,#2f6fe0); flex: none }
+.hud .t b { font-weight: 500; font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 230px } .hud .t small { color: var(--hud-sub); font-size: 11px }
+.hud .g { display: grid; grid-template-columns: repeat(6,1fr); gap: 2px; aspect-ratio: 16/10; position: relative } .hud .g i { background: var(--hud-cell); border-radius: 3px; display: block }
+.hud .g i.s { background: rgba(59,130,246,.42) } .hud .selbox { position: absolute; border: 1px solid #3B82F6; border-radius: 5px; left: 50%; top: 0; width: 50%; height: 50% }
+.hud .f { display: flex; justify-content: center; gap: 16px; color: rgba(255,255,255,.62); font-size: 11px; margin-top: 12px }
+.hud .f kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; margin-right: 4px; border-radius: 4px; background: rgba(255,255,255,.13); color: #fff; font: 500 11px var(--font) }
+
+section { padding: 40px 0; border-top: 1px solid var(--hair) }
+h2 { font-size: 22px; letter-spacing: -.015em; font-weight: 600; margin: 0 0 20px }
+.rows { display: grid; gap: 0 }
+.row { display: grid; grid-template-columns: 200px 1fr; gap: 24px; padding: 18px 0; border-top: 1px solid var(--hair) } .row:first-child { border-top: 0 }
+.row b { font-weight: 500; font-size: 15px } .row p { margin: 0; color: var(--secondary); max-width: 60ch }
+.row .k { font: 500 13px var(--mono); color: var(--text); background: var(--inset); padding: 2px 7px; border-radius: 6px; box-shadow: 0 0 0 .5px var(--hair), 0 1px 0 var(--hair) }
+
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px } .shots figure { margin: 0 } .shots img { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; object-position: top; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18), 0 0 0 .5px var(--hair) }
+.shots figcaption { font-size: 13px; color: var(--secondary); margin-top: 10px }
+.install ol { padding-left: 20px; margin: 0; color: var(--secondary) } .install li { margin: 6px 0 } .install code { font-family: var(--mono); font-size: 13px; background: var(--inset); padding: 2px 6px; border-radius: 5px; color: var(--text) }
+footer { padding: 32px 0 48px; color: var(--tertiary); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-top: 1px solid var(--hair) }
+footer a { color: var(--secondary); text-decoration: none }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr } .hud { width: 100%; max-width: 320px } .row { grid-template-columns: 1fr; gap: 6px } .shots { grid-template-columns: 1fr } h1 { font-size: 34px } }
+@media (prefers-reduced-motion: no-preference) { .btn { transition: opacity .15s ease-out } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#"><img src="assets/icon-256.png" alt="">Parcel</a>
+    <nav><a href="#how">How it works</a><a href="#install">Install</a><a href="https://github.com/ismaildkc/parcel">GitHub</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Pick the cells. The window goes there.</h1>
+      <p class="lede">Parcel is a grid overlay window manager for macOS. Press a key, drag across the grid on any display, release. Nothing to memorize.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/ismaildkc/parcel/releases/latest">Download for macOS</a>
+        <span class="meta">macOS 14 or later · Apple silicon and Intel · <code>0.1.0</code></span>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="hud">
+        <div class="t"><i></i><div><b>Parcel — Xcode</b><small>Built-in Retina Display</small></div></div>
+        <div class="g">
+          <i></i><i></i><i></i><i class="s"></i><i class="s"></i><i class="s"></i>
+          <i></i><i></i><i></i><i class="s"></i><i class="s"></i><i class="s"></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+          <div class="selbox"></div>
+        </div>
+        <div class="f"><span><kbd>⌘</kbd>+2</span><span><kbd>⌥</kbd>+3</span><span><kbd>esc</kbd>close</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <div class="rows">
+      <div class="row"><b>One key, every display</b><p><span class="k">⌘⇧D</span> opens a grid panel on each connected display. Drag across cells on the display you want; the window moves and resizes there when you let go. Esc closes it.</p></div>
+      <div class="row"><b>Finer when you need it</b><p>Hold <span class="k">⌘</span> for two more rows and columns, <span class="k">⌥</span> for three. Double-click fills the display. Tab or 1–9 picks another window on that display without leaving the grid.</p></div>
+      <div class="row"><b>Shortcuts for the usual moves</b><p>Halves, thirds, quarters, maximize, center and next display, with Rectangle-style defaults you can rebind. Any grid selection can be saved as a shortcut of its own.</p></div>
+      <div class="row"><b>Layouts per display setup</b><p>Save the arrangement for “two Dells” or “laptop only”. When the displays change, Parcel puts windows back where they were.</p></div>
+      <div class="row"><b>Quiet</b><p>A menu bar app with zero idle CPU: no timers, no polling. It asks for one permission, Accessibility, and uses it only to read and set window positions. No network, no analytics.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Settings</h2>
+    <div class="shots">
+      <figure><img src="assets/settings-general-dark.png" alt="Parcel settings, General page: grid size presets, modifier keys and a live preview of the grid panel"><figcaption>General: grid presets and a live preview of the panel you will see.</figcaption></figure>
+      <figure><img src="assets/settings-shortcuts-light.png" alt="Parcel settings, Shortcuts page, a list of actions with key caps"><figcaption>Shortcuts: click a row, press the keys. Conflicts are flagged.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="install" class="install">
+    <h2>Install</h2>
+    <ol>
+      <li>Download <code>Parcel-0.1.0.dmg</code> and drag Parcel to Applications.</li>
+      <li>Open Parcel and grant Accessibility when the welcome window asks. That is the only permission.</li>
+    </ol>
+    <p class="meta" style="margin-top:16px">Signed with a Developer ID and notarized by Apple. Prefer to build it yourself? The <a href="https://github.com/ismaildkc/parcel#build-from-source">README</a> has the four commands.</p>
+  </section>
+
+  <footer>
+    <span>Parcel is free and open source under the <a href="https://github.com/ismaildkc/parcel/blob/main/LICENSE">MIT license</a>.</span>
+    <span><a href="https://github.com/ismaildkc/parcel">Source on GitHub</a> · <a href="https://github.com/ismaildkc/parcel/issues">Issues</a></span>
+  </footer>
+</div>
+</body>
+</html>
